@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<h1>Shop Home</h1>
+
+{% if user.is_authenticated %}
+    <p>Hello, {{ user.email }}.</p>
+    <p>Your role: {{ user.role }}</p>
+{% else %}
+    <p>Welcome to the shop.</p>
+{% endif %}
+{% endblock %}
