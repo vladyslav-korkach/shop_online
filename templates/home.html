@@ -1,14 +1,128 @@
 {% extends "base.html" %}
 
-{% block title %}Home{% endblock %}
+{% block title %}Flower Boutique{% endblock %}
 
 {% block content %}
-<h1>Shop Home</h1>
+<section class="hero-box p-4 p-lg-5 shadow-sm mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-6">
+      <span class="featured-badge mb-3">Fresh flowers with love</span>
+      <h1 class="display-5 fw-bold mb-3" style="color: #5f463f;">
+        Elegant bouquets for every beautiful occasion
+      </h1>
+      <p class="lead section-subtitle mb-4">
+        Discover romantic bouquets, premium flower boxes, and graceful arrangements
+        created to make every moment unforgettable.
+      </p>
 
-{% if user.is_authenticated %}
-    <p>Hello, {{ user.email }}.</p>
-    <p>Your role: {{ user.role }}</p>
-{% else %}
-    <p>Welcome to the shop.</p>
-{% endif %}
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'products:product_list' %}" class="btn btn-boutique btn-lg rounded-pill px-4">
+          Shop flowers
+        </a>
+        <a href="#featured-flowers" class="btn btn-soft btn-lg rounded-pill px-4">
+          Featured collection
+        </a>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-5 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?auto=format&fit=crop&w=1200&q=80"
+          alt="Beautiful bouquet"
+          class="w-100"
+          style="height: 420px; object-fit: cover;"
+        >
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="row text-center g-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
+        <h3 class="h5 section-title">Fresh Daily</h3>
+        <p class="section-subtitle mb-0">
+          Carefully selected flowers that keep their beauty and charm.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
+        <h3 class="h5 section-title">Gift-Ready</h3>
+        <p class="section-subtitle mb-0">
+          Premium floral boxes and bouquets made for meaningful gifting.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-4">
+        <h3 class="h5 section-title">For Every Occasion</h3>
+        <p class="section-subtitle mb-0">
+          From birthdays to weddings — flowers designed for every special moment.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="featured-flowers">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="section-title mb-1">Featured Flowers</h2>
+      <p class="section-subtitle mb-0">A curated selection of our most elegant floral designs.</p>
+    </div>
+
+    <a href="{% url 'products:product_list' %}" class="btn btn-soft rounded-pill px-4">
+      View all products
+    </a>
+  </div>
+
+  <div class="row g-4 mt-3">
+    {% for product in featured_products %}
+        <div class="col-md-4">
+            <div class="card product-card shadow-sm h-100">
+
+                {% if product.main_image %}
+                    <img
+                        src="{{ product.main_image.image_url }}"
+                        class="card-img-top"
+                        style="height: 240px; object-fit: cover;"
+                    >
+                {% endif %}
+
+                <div class="card-body">
+                    <span class="featured-badge mb-2">Featured</span>
+
+                    <h5 class="card-title mt-2">
+                        {{ product.name }}
+                    </h5>
+
+                    <p class="text-muted small">
+                        {{ product.category.name }}
+                    </p>
+
+                    <p class="fw-bold mb-3">
+                        ${{ product.price }}
+                    </p>
+
+                    <a href="{{ product.get_absolute_url }}"
+                       class="btn btn-soft rounded-pill w-100">
+                        View
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light border rounded-4 text-center">
+                No featured flowers yet.
+            </div>
+        </div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

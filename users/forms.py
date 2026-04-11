@@ -12,9 +12,8 @@ class BootstrapMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.widget.attrs.update({
-                "class": "form-control"
-            })
+            css_class = field.widget.attrs.get("class", "")
+            field.widget.attrs["class"] = f"{css_class} form-control".strip()
 
 class CustomUserCreationForm(BootstrapMixin, UserCreationForm):
     class Meta(UserCreationForm.Meta):

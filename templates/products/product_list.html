@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Flowers{% endblock %}
+
+{% block content %}
+    <div class="text-center mb-5">
+        <h1 class="display-6 fw-semibold section-title">Our Flower Collection</h1>
+        <p class="section-subtitle">Elegant bouquets and flower boxes for every special moment.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="category" class="form-label fw-semibold">Category</label>
+                        <select name="category" id="category" class="form-select rounded-3">
+                            <option value="">All categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.slug }}"
+                                    {% if current_category == category.slug %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="occasion" class="form-label fw-semibold">Occasion</label>
+                        <select name="occasion" id="occasion" class="form-select rounded-3">
+                            <option value="">All occasions</option>
+                            {% for occasion in occasions %}
+                                <option value="{{ occasion.slug }}"
+                                    {% if current_occasion == occasion.slug %}selected{% endif %}>
+                                    {{ occasion.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="min_price" class="form-label fw-semibold">Min price</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            name="min_price"
+                            id="min_price"
+                            class="form-control rounded-3"
+                            value="{{ current_min_price }}"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="max_price" class="form-label fw-semibold">Max price</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            name="max_price"
+                            id="max_price"
+                            class="form-control rounded-3"
+                            value="{{ current_max_price }}"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="sort" class="form-label fw-semibold">Sort by</label>
+                        <select name="sort" id="sort" class="form-select rounded-3">
+                            <option value="">Featured first</option>
+                            <option value="price_asc" {% if current_sort == "price_asc" %}selected{% endif %}>Price: low to high</option>
+                            <option value="price_desc" {% if current_sort == "price_desc" %}selected{% endif %}>Price: high to low</option>
+                            <option value="name_asc" {% if current_sort == "name_asc" %}selected{% endif %}>Name: A to Z</option>
+                            <option value="name_desc" {% if current_sort == "name_desc" %}selected{% endif %}>Name: Z to A</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-check mt-2">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="featured"
+                                value="1"
+                                id="featured"
+                                {% if current_featured == "1" %}checked{% endif %}
+                            >
+                            <label class="form-check-label" for="featured">
+                                Featured only
+                            </label>
+                        </div>
+
+                        <div class="form-check mt-2">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="in_stock"
+                                value="1"
+                                id="in_stock"
+                                {% if current_in_stock == "1" %}checked{% endif %}
+                            >
+                            <label class="form-check-label" for="in_stock">
+                                In stock only
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-9 d-flex justify-content-end align-items-end gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-boutique rounded-pill px-4">
+                            Apply filters
+                        </button>
+
+                        <a href="{% url 'products:product_list' %}" class="btn btn-soft rounded-pill px-4">
+                            Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for product in products %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card product-card shadow-sm h-100">
+                    {% if product.main_image %}
+                        <img
+                            src="{{ product.main_image.image_url }}"
+                            class="card-img-top"
+                            alt="{{ product.main_image.alt_text|default:product.name }}"
+                            style="height: 280px; object-fit: cover;"
+                        >
+                    {% else %}
+                        <div
+                            class="bg-light d-flex align-items-center justify-content-center"
+                            style="height: 280px;"
+                        >
+                            <span class="text-muted">No image</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column p-4">
+                        <p class="text-uppercase small text-muted mb-2">{{ product.category.name }}</p>
+                        <h5 class="card-title fw-semibold">{{ product.name }}</h5>
+
+                        {% if product.short_description %}
+                            <p class="card-text section-subtitle">{{ product.short_description }}</p>
+                        {% else %}
+                            <p class="card-text section-subtitle">{{ product.description|truncatewords:18 }}</p>
+                        {% endif %}
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-3">
+                            <span class="fw-bold fs-5 text-success">${{ product.price }}</span>
+                            <a href="{{ product.get_absolute_url }}" class="btn btn-outline-success rounded-pill px-3">
+                                View details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-light border rounded-4 text-center">
+                    No products found for selected filters.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-5" aria-label="Product pagination">
+            <ul class="pagination justify-content-center align-items-center boutique-pagination boutique-pagination-mobile d-md-none">
+                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                    {% if page_obj.has_previous %}
+                        <a
+                            class="page-link rounded-pill"
+                            href="?page={{ page_obj.previous_page_number }}{{ pagination_suffix }}"
+                            aria-label="Go to previous page"
+                        >
+                            <span aria-hidden="true">‹</span>
+                        </a>
+                    {% else %}
+                        <span class="page-link rounded-pill" aria-disabled="true">
+                            <span aria-hidden="true">‹</span>
+                        </span>
+                    {% endif %}
+                </li>
+
+                <li class="page-item page-item-status">
+                    <span class="page-link rounded-pill" aria-current="page">
+                        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                    {% if page_obj.has_next %}
+                        <a
+                            class="page-link rounded-pill"
+                            href="?page={{ page_obj.next_page_number }}{{ pagination_suffix }}"
+                            aria-label="Go to next page"
+                        >
+                            <span aria-hidden="true">›</span>
+                        </a>
+                    {% else %}
+                        <span class="page-link rounded-pill" aria-disabled="true">
+                            <span aria-hidden="true">›</span>
+                        </span>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <ul class="pagination justify-content-center align-items-center boutique-pagination boutique-pagination-desktop d-none d-md-flex">
+                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                    {% if page_obj.has_previous %}
+                        <a
+                            href="?page=1{{ pagination_suffix }}"
+                            class="page-link rounded-pill"
+                            aria-label="Go to first page"
+                        >
+                            <span aria-hidden="true">«</span>
+                            <span class="pagination-label">First</span>
+                        </a>
+                    {% else %}
+                        <span class="page-link rounded-pill" aria-disabled="true">
+                            <span aria-hidden="true">«</span>
+                            <span class="pagination-label">First</span>
+                        </span>
+                    {% endif %}
+                </li>
+
+                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                    {% if page_obj.has_previous %}
+                        <a
+                            class="page-link rounded-pill"
+                            href="?page={{ page_obj.previous_page_number }}{{ pagination_suffix }}"
+                            aria-label="Go to previous page"
+                        >
+                            <span aria-hidden="true">‹</span>
+                            <span class="pagination-label">Previous</span>
+                        </a>
+                    {% else %}
+                        <span class="page-link rounded-pill" aria-disabled="true">
+                            <span aria-hidden="true">‹</span>
+                            <span class="pagination-label">Previous</span>
+                        </span>
+                    {% endif %}
+                </li>
+
+                {% for item in pagination_items %}
+                    {% if item %}
+                        <li class="page-item {% if item == page_obj.number %}active{% endif %}">
+                            {% if item == page_obj.number %}
+                                <span class="page-link rounded-pill" aria-current="page">{{ item }}</span>
+                            {% else %}
+                                <a
+                                    href="?page={{ item }}{{ pagination_suffix }}"
+                                    class="page-link rounded-pill"
+                                    aria-label="Go to page {{ item }}"
+                                >
+                                    {{ item }}
+                                </a>
+                            {% endif %}
+                        </li>
+                    {% else %}
+                        <li class="page-item pagination-ellipsis" aria-hidden="true">
+                            <span class="page-link rounded-pill">…</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                    {% if page_obj.has_next %}
+                        <a
+                            class="page-link rounded-pill"
+                            href="?page={{ page_obj.next_page_number }}{{ pagination_suffix }}"
+                            aria-label="Go to next page"
+                        >
+                            <span class="pagination-label">Next</span>
+                            <span aria-hidden="true">›</span>
+                        </a>
+                    {% else %}
+                        <span class="page-link rounded-pill" aria-disabled="true">
+                            <span class="pagination-label">Next</span>
+                            <span aria-hidden="true">›</span>
+                        </span>
+                    {% endif %}
+                </li>
+
+                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                    {% if page_obj.has_next %}
+                        <a
+                            class="page-link rounded-pill"
+                            href="?page={{ page_obj.paginator.num_pages }}{{ pagination_suffix }}"
+                            aria-label="Go to last page"
+                        >
+                            <span class="pagination-label">Last</span>
+                            <span aria-hidden="true">»</span>
+                        </a>
+                    {% else %}
+                        <span class="page-link rounded-pill" aria-disabled="true">
+                            <span class="pagination-label">Last</span>
+                            <span aria-hidden="true">»</span>
+                        </span>
+                    {% endif %}
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

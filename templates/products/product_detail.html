@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                {% if main_image %}
+                    <button
+                        type="button"
+                        class="btn p-0 border-0 w-100 product-detail-gallery-trigger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#productGalleryModal"
+                        data-gallery-index="{{ main_image_index }}"
+                        aria-label="Open {{ product.name }} image gallery"
+                    >
+                        <img
+                            src="{{ main_image.image_url }}"
+                            alt="{{ main_image.alt_text|default:product.name }}"
+                            class="w-100 product-detail-hero-image"
+                        >
+                    </button>
+                {% else %}
+                    <div
+                        class="bg-light d-flex align-items-center justify-content-center"
+                        style="height: 520px;"
+                    >
+                        <span class="text-muted fs-5">No image available</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if product_images %}
+                <div class="row g-2 mt-2">
+                    {% for image in product_images %}
+                        <div class="col-3">
+                            <button
+                                type="button"
+                                class="card border-0 shadow-sm rounded-4 overflow-hidden product-detail-thumb"
+                                data-bs-toggle="modal"
+                                data-bs-target="#productGalleryModal"
+                                data-gallery-index="{{ forloop.counter0 }}"
+                                aria-label="Open image {{ forloop.counter }} of {{ product.name }}"
+                            >
+                                <img
+                                    src="{{ image.image_url }}"
+                                    alt="{{ image.alt_text|default:product.name }}"
+                                    class="w-100 product-detail-thumb-image"
+                                >
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4 p-lg-5">
+                    <p class="text-uppercase small text-muted mb-2">
+                        {{ product.category.name }}
+                    </p>
+
+                    <h1 class="display-6 fw-semibold mb-3">{{ product.name }}</h1>
+
+                    {% if product.short_description %}
+                        <p class="lead text-secondary mb-4">
+                            {{ product.short_description }}
+                        </p>
+                    {% endif %}
+
+                    {% if product.occasions.all %}
+                        <div class="mb-4">
+                            {% for occasion in product.occasions.all %}
+                                <span class="badge rounded-pill text-bg-light border me-2 mb-2 px-3 py-2">
+                                    {{ occasion.name }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <p class="text-muted mb-4" style="line-height: 1.8;">
+                        {{ product.description }}
+                    </p>
+
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                        <div class="fs-2 fw-bold text-success">
+                            ${{ product.price }}
+                        </div>
+
+                        {% if product.stock > 0 %}
+                            <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">
+                                In stock
+                            </span>
+                        {% else %}
+                            <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-2">
+                                Out of stock
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <a href="#" class="btn btn-success btn-lg px-4 rounded-pill">
+                            Add to cart
+                        </a>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">
+                            Back to products
+                        </a>
+                    </div>
+
+                    {% if main_image and main_image.photographer_name %}
+                        <hr class="my-4">
+
+                        <p class="small text-muted mb-0">
+                            Photo by
+                            <a href="{{ main_image.photographer_url }}" target="_blank" rel="noopener noreferrer">
+                                {{ main_image.photographer_name }}
+                            </a>
+                            on
+                            <a href="{{ main_image.unsplash_url }}" target="_blank" rel="noopener noreferrer">
+                                Unsplash
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if product_images %}
+    <div class="modal fade" id="productGalleryModal" tabindex="-1" aria-labelledby="productGalleryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered product-gallery-dialog">
+            <div class="modal-content border-0 rounded-4 overflow-hidden product-gallery-modal">
+                <div class="modal-header border-0 pb-0">
+                    <h2 class="modal-title fs-5" id="productGalleryModalLabel">{{ product.name }} gallery</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body pt-2 pb-4">
+                    <div id="productGalleryCarousel" class="carousel slide" data-bs-interval="false">
+                        <div class="carousel-inner rounded-4">
+                            {% for image in product_images %}
+                                <div class="carousel-item {% if image.pk == main_image.pk %}active{% endif %}">
+                                    <div class="product-gallery-slide">
+                                        <img
+                                            src="{{ image.image_url }}"
+                                            alt="{{ image.alt_text|default:product.name }}"
+                                            class="d-block img-fluid product-gallery-image"
+                                        >
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if product_images|length > 1 %}
+                            <button
+                                class="carousel-control-prev product-gallery-control"
+                                type="button"
+                                data-bs-target="#productGalleryCarousel"
+                                data-bs-slide="prev"
+                                aria-label="Show previous image"
+                            >
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            </button>
+                            <button
+                                class="carousel-control-next product-gallery-control"
+                                type="button"
+                                data-bs-target="#productGalleryCarousel"
+                                data-bs-slide="next"
+                                aria-label="Show next image"
+                            >
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    {% if product_images %}
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const modalElement = document.getElementById("productGalleryModal");
+                const carouselElement = document.getElementById("productGalleryCarousel");
+
+                if (!modalElement || !carouselElement || typeof bootstrap === "undefined") {
+                    return;
+                }
+
+                const carousel = bootstrap.Carousel.getOrCreateInstance(carouselElement, {
+                    interval: false,
+                    ride: false
+                });
+
+                modalElement.addEventListener("show.bs.modal", function (event) {
+                    const trigger = event.relatedTarget;
+                    const requestedIndex = Number(trigger && trigger.getAttribute("data-gallery-index"));
+
+                    if (Number.isInteger(requestedIndex)) {
+                        carousel.to(requestedIndex);
+                    }
+                });
+            });
+        </script>
+    {% endif %}
+{% endblock %}
