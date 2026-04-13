@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
     'users',
     'products',
+    'cart',
 ]
 
 MIDDLEWARE = [
@@ -134,3 +135,5 @@ LOGOUT_REDIRECT_URL = "/users/login/"
 LOGIN_URL = "/users/login/"
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = "noreply@example.com"
+
+CART_SESSION_ID = "cart"

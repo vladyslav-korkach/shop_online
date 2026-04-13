@@ -232,6 +232,119 @@ footer {
   background-size: 42%;
 }
 
+.product-info-card {
+  background: #fff;
+}
+
+.product-title {
+  color: #2f2a28;
+  line-height: 1.1;
+}
+
+.product-short-description {
+  color: #6f7a86 !important;
+  font-weight: 400;
+}
+
+.product-description {
+  line-height: 1.8;
+  font-size: 1.05rem;
+}
+
+.product-price-row {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.product-price {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #198754;
+  line-height: 1;
+}
+
+.product-stock-badge {
+  font-size: 0.95rem;
+}
+
+.product-purchase-box {
+  background: #fffaf8;
+  border-color: #f1dfd8 !important;
+}
+
+.product-purchase-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.product-purchase-label {
+  color: #2f2a28;
+  font-size: 1.05rem;
+}
+
+.product-purchase-actions {
+  display: grid;
+  grid-template-columns: minmax(120px, 150px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.product-quantity-field {
+  min-width: 0;
+}
+
+.product-purchase-box .form-control,
+.product-purchase-box .form-select,
+.product-purchase-box input[type="number"] {
+  border-radius: 999px;
+  min-height: 52px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.product-purchase-box input[type="number"] {
+  width: 100%;
+  max-width: none !important;
+  text-align: center;
+}
+
+.product-purchase-box .btn {
+  min-height: 52px;
+  font-weight: 600;
+}
+
+.product-back-btn {
+  white-space: nowrap;
+}
+
+.product-detail-hero-image {
+  height: 520px;
+  object-fit: cover;
+}
+
+.product-detail-thumb {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+
+.product-detail-thumb-image {
+  height: 110px;
+  object-fit: cover;
+}
+
+.cart-quantity-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cart-quantity-form input[type="number"] {
+  width: 88px;
+  text-align: center;
+}
+
+
 @media (max-width: 767.98px) {
   .boutique-pagination .page-link {
     box-shadow: none;
@@ -249,5 +362,23 @@ footer {
   .product-gallery-image {
     max-width: 100%;
     max-height: 54vh;
+  }
+
+  .product-purchase-box {
+    padding: 1.25rem !important;
+  }
+
+  .product-purchase-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .product-detail-hero-image {
+    height: 420px;
+  }
+
+  .product-price {
+    font-size: 2.4rem;
   }
 }

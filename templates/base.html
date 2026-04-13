@@ -39,6 +39,10 @@
               <a class="nav-link" href="{% url 'products:product_list' %}">Flowers</a>
             </li>
 
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'cart:cart_detail' %}">Cart</a>
+            </li>
+
             {% if user.is_authenticated %}
               <li class="nav-item">
                 <span class="nav-link">Hello, {{ user.email }}</span>

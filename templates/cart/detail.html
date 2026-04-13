@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Your cart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="section-title mb-4">Your Cart</h1>
+
+    {% if cart %}
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Flower</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            {% if item.product.main_image %}
+                                                <img
+                                                    src="{{ item.product.main_image.image_url }}"
+                                                    alt="{{ item.product.name }}"
+                                                    style="width: 72px; height: 72px; object-fit: cover;"
+                                                    class="rounded-3"
+                                                >
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-semibold">{{ item.product.name }}</div>
+                                                <div class="text-muted small">{{ item.product.category.name }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <form action="{% url 'cart:cart_add' item.product.id %}" method="post" class="cart-quantity-form">
+                                            {% csrf_token %}
+                                            {{ item.update_quantity_form.quantity }}
+                                            {{ item.update_quantity_form.override }}
+                                            <button type="submit" class="btn btn-soft btn-sm rounded-pill px-3">
+                                                Update
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td>${{ item.price }}</td>
+                                    <td>${{ item.total_price }}</td>
+                                    <td>
+                                        <a href="{% url 'cart:cart_remove' item.product.id %}"
+                                           class="btn btn-sm btn-outline-danger rounded-pill">
+                                            Remove
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-soft rounded-pill px-4">
+                        Continue shopping
+                    </a>
+
+                    <div class="text-end">
+                        <div class="section-subtitle">Total</div>
+                        <div class="fs-4 fw-bold text-success">${{ cart.get_total_price }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-5 text-center">
+                <h2 class="h4 section-title mb-3">Your cart is empty</h2>
+                <p class="section-subtitle mb-4">
+                    Add some beautiful flowers to your cart to continue.
+                </p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-boutique rounded-pill px-4">
+                    Browse flowers
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
