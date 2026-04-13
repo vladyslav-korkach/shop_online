@@ -344,6 +344,27 @@ footer {
   text-align: center;
 }
 
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+
+  background-color: #d98f84;
+  color: white;
+
+  font-size: 0.6rem;
+  font-weight: 400;
+
+  border-radius: 999px;
+  padding: 2px 6px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.fit-content {
+  width: fit-content;
+}
+
 
 @media (max-width: 767.98px) {
   .boutique-pagination .page-link {
