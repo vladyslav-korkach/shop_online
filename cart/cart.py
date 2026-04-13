@@ -2,6 +2,7 @@ from decimal import Decimal
 from itertools import product
 from django.conf import settings
 from products.models import Product
+from .forms import CartAddProductForm
 
 
 class Cart:
@@ -53,6 +54,12 @@ class Cart:
         for item in cart.values():
             item["price"] = Decimal(item["price"])
             item["total_price"] = item["price"] * item["quantity"]
+            item["update_quantity_form"] = CartAddProductForm(
+                initial={
+                    "quantity": item["quantity"],
+                    "override": True,
+                }
+            )
             yield item
 
     def __len__(self):

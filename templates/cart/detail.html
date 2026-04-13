@@ -4,73 +4,132 @@
 
 {% block content %}
 <div class="container py-4">
-    <h1 class="section-title mb-4">Your Cart</h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="section-title mb-1">Your Cart</h1>
+            <p class="section-subtitle mb-0">
+                {% if cart|length > 0 %}
+                    {{ cart|length }} item{{ cart|length|pluralize }} in your shopping cart
+                {% else %}
+                    Your cart is currently empty
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'products:product_list' %}" class="btn btn-soft rounded-pill px-4">
+            Continue shopping
+        </a>
+    </div>
 
     {% if cart %}
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-body p-4">
-                <div class="table-responsive">
-                    <table class="table align-middle">
-                        <thead>
-                            <tr>
-                                <th>Flower</th>
-                                <th>Quantity</th>
-                                <th>Price</th>
-                                <th>Total</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in cart %}
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            {% if item.product.main_image %}
-                                                <img
-                                                    src="{{ item.product.main_image.image_url }}"
-                                                    alt="{{ item.product.name }}"
-                                                    style="width: 72px; height: 72px; object-fit: cover;"
-                                                    class="rounded-3"
-                                                >
-                                            {% endif %}
-                                            <div>
-                                                <div class="fw-semibold">{{ item.product.name }}</div>
-                                                <div class="text-muted small">{{ item.product.category.name }}</div>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-0">
+                        {% for item in cart %}
+                            <div class="cart-item p-4 {% if not forloop.last %}border-bottom{% endif %}">
+                                <div class="row g-4 align-items-center">
+                                    <div class="col-md-2 col-4">
+                                        {% if item.product.main_image %}
+                                            <img
+                                                src="{{ item.product.main_image.image_url }}"
+                                                alt="{{ item.product.name }}"
+                                                class="img-fluid rounded-4 cart-item-image"
+                                            >
+                                        {% else %}
+                                            <div class="bg-light rounded-4 d-flex align-items-center justify-content-center cart-item-image-placeholder">
+                                                <span class="text-muted small">No image</span>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <form action="{% url 'cart:cart_add' item.product.id %}" method="post" class="cart-quantity-form">
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="col-md-4 col-8">
+                                        <p class="text-uppercase small text-muted mb-1">
+                                            {{ item.product.category.name }}
+                                        </p>
+                                        <h5 class="mb-1 fw-semibold">
+                                            <a href="{{ item.product.get_absolute_url }}" class="text-decoration-none text-dark">
+                                                {{ item.product.name }}
+                                            </a>
+                                        </h5>
+                                        <p class="text-muted mb-0 small">
+                                            ${{ item.price }} each
+                                        </p>
+                                    </div>
+
+                                    <div class="col-md-3 col-6">
+                                        <form
+                                            action="{% url 'cart:cart_add' item.product.id %}"
+                                            method="post"
+                                            class="d-flex align-items-end gap-2 cart-item-quantity-form"
+                                        >
                                             {% csrf_token %}
-                                            {{ item.update_quantity_form.quantity }}
+                                            <div class="flex-grow-1 cart-qty-field">
+                                                <label class="form-label small fw-semibold mb-1">
+                                                    Qty
+                                                </label>
+                                                {{ item.update_quantity_form.quantity }}
+                                            </div>
                                             {{ item.update_quantity_form.override }}
-                                            <button type="submit" class="btn btn-soft btn-sm rounded-pill px-3">
+                                            <button type="submit" class="btn btn-soft rounded-pill px-3 cart-update-btn">
                                                 Update
                                             </button>
                                         </form>
-                                    </td>
-                                    <td>${{ item.price }}</td>
-                                    <td>${{ item.total_price }}</td>
-                                    <td>
+                                    </div>
+
+                                    <div class="col-md-2 col-3">
+                                        <div class="fw-semibold cart-line-total">
+                                            ${{ item.total_price }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-1 col-3 text-md-end cart-item-remove-col">
                                         <a href="{% url 'cart:cart_remove' item.product.id %}"
-                                           class="btn btn-sm btn-outline-danger rounded-pill">
-                                            Remove
+                                           class="btn btn-link text-danger text-decoration-none p-0 cart-remove-link">
+                                            <i class="bi bi-trash"></i>
                                         </a>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
                 </div>
+            </div>
 
-                <div class="d-flex justify-content-between align-items-center mt-4">
-                    <a href="{% url 'products:product_list' %}" class="btn btn-soft rounded-pill px-4">
-                        Continue shopping
-                    </a>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 cart-summary-card">
+                    <div class="card-body p-4">
+                        <h2 class="h4 section-title mb-4">Order Summary</h2>
 
-                    <div class="text-end">
-                        <div class="section-subtitle">Total</div>
-                        <div class="fs-4 fw-bold text-success">${{ cart.get_total_price }}</div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="section-subtitle">Items</span>
+                            <span class="fw-semibold">{{ cart|length }}</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="section-subtitle">Subtotal</span>
+                            <span class="fw-semibold">${{ cart.get_total_price }}</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="section-subtitle">Delivery</span>
+                            <span class="fw-semibold">Calculated at checkout</span>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-semibold fs-5">Total</span>
+                            <span class="fw-bold fs-4 text-success">${{ cart.get_total_price }}</span>
+                        </div>
+
+                        <button class="btn btn-boutique rounded-pill w-100 py-2 mb-2" disabled>
+                            Proceed to checkout
+                        </button>
+
+                        <p class="small text-muted mb-0">
+                            Checkout can be added next. For now, this cart is fully working with update and remove.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -80,7 +139,7 @@
             <div class="card-body p-5 text-center">
                 <h2 class="h4 section-title mb-3">Your cart is empty</h2>
                 <p class="section-subtitle mb-4">
-                    Add some beautiful flowers to your cart to continue.
+                    Add some beautiful flowers to your cart to continue shopping.
                 </p>
                 <a href="{% url 'products:product_list' %}" class="btn btn-boutique rounded-pill px-4">
                     Browse flowers

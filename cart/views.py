@@ -31,22 +31,6 @@ def cart_remove(request, product_id):
 
 def cart_detail(request):
     cart = Cart(request)
-    cart_items = list(cart)
-
-    for item in cart_items:
-        item["update_quantity_form"] = CartAddProductForm(
-            initial={
-                "quantity": item["quantity"],
-                "override": True,
-            }
-        )
-    return render(
-        request, 
-        "cart/detail.html", 
-        {
-            "cart": cart, 
-            "cart_items": cart_items,
-        },
-    )
+    return render(request, "cart/detail.html", {"cart": cart})
 
 
